@@ -950,14 +950,15 @@
 
   <script>
     const STORAGE_KEY = 'employee_tools_inventory_records_v1';
-    const ADMIN_CRED_KEY = 'employee_tools_admin_cred_v1';
+    const ADMIN_CRED_KEY = 'employee_tools_admin_cred_v2';
     const WEBHOOK_KEY = 'employee_tools_sheet_webhook_v1';
+    const DEFAULT_ADMIN = { user: 'solid@dev', pass: 'ae1234' };
 
     let itemCounter = 0;
 
     document.addEventListener('DOMContentLoaded', () => {
       if (!localStorage.getItem(ADMIN_CRED_KEY)) {
-        localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify({ user: 'admin', pass: '1234' }));
+        localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify(DEFAULT_ADMIN));
       }
       addItemCard();
       const savedWebhook = localStorage.getItem(WEBHOOK_KEY) || '';
