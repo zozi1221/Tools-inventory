@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام جرد العدد والادوات الخاصة بالموظفين</title>
+  <title>استمارة جرد العدد والادوات الخاصة بالموظفين</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -290,107 +290,158 @@
     .item-block {
       background: var(--accent-soft);
       border: 1px solid #e4dcc8;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 14px;
-      animation: fadeIn 0.25s ease;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      animation: fadeIn 0.2s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .item-header {
-      display: flex;
-      justify-content: space-between;
+    .item-compact {
+      display: grid;
+      grid-template-columns: auto 1.4fr auto auto auto 1fr auto;
+      gap: 8px;
       align-items: center;
-      margin-bottom: 16px;
     }
 
     .item-badge {
       background-color: var(--accent);
       color: #fff;
-      padding: 5px 14px;
-      border-radius: 20px;
+      padding: 4px 10px;
+      border-radius: 16px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 16px;
-      margin-bottom: 18px;
+    .item-block .text-input,
+    .item-block .item-notes {
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      border-radius: 8px;
     }
 
     .qty-control {
       display: flex;
       align-items: center;
-      gap: 6px;
-      max-width: 180px;
+      gap: 4px;
     }
 
     .qty-btn {
-      width: 38px;
-      height: 38px;
+      width: 28px;
+      height: 28px;
       border: 1px solid var(--border-color);
       background: #fff;
-      border-radius: 8px;
-      font-size: 1.1rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       color: var(--accent);
+      line-height: 1;
     }
 
     .qty-btn:hover {
-      background: #fff;
       border-color: var(--accent);
     }
 
     .qty-input {
-      width: 70px;
+      width: 42px;
       text-align: center;
-      padding: 8px;
+      padding: 5px 2px;
       border: 1px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
       font-weight: 700;
       background: #fff;
+    }
+
+    .item-block .radio-group {
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .item-block .radio-option {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      gap: 4px;
+    }
+
+    .item-block .radio-option input[type="radio"] {
+      width: 13px;
+      height: 13px;
     }
 
     .upload-box {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 18px;
+      gap: 4px;
+      padding: 7px 10px;
       border: 1px dashed var(--accent);
-      border-radius: 10px;
+      border-radius: 8px;
       color: var(--accent);
       background: #fff;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.78rem;
       font-weight: 600;
+      white-space: nowrap;
       transition: background 0.2s;
     }
 
     .upload-box:hover {
-      background: var(--accent-soft);
+      background: #fff;
+      border-style: solid;
+    }
+
+    .btn-remove-item {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid #f5c2c7;
+      background: #fff;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-item:hover {
+      background: #fce8e6;
+    }
+
+    .btn-remove-item.invisible {
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .preview-wrapper {
-      margin-top: 10px;
+      margin-top: 6px;
       display: none;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
     }
 
     .preview-img {
-      width: 72px;
-      height: 72px;
+      width: 40px;
+      height: 40px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 6px;
       border: 1px solid var(--border-color);
+    }
+
+    .file-name-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
     }
 
     .add-item-bar {
@@ -601,9 +652,30 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
+    @media (max-width: 900px) {
+      .item-compact {
+        grid-template-columns: auto 1fr auto auto;
+        grid-template-areas:
+          "badge name name remove"
+          "qty condition condition condition"
+          "photo notes notes notes";
+      }
+
+      .item-compact .item-badge { grid-area: badge; }
+      .item-compact .item-name { grid-area: name; }
+      .item-compact .qty-control { grid-area: qty; }
+      .item-compact .radio-group { grid-area: condition; }
+      .item-compact .upload-box { grid-area: photo; }
+      .item-compact .item-notes { grid-area: notes; }
+      .item-compact .btn-remove-item { grid-area: remove; }
+
+      .item-block .radio-group {
+        flex-wrap: wrap;
+      }
+    }
+
     @media (max-width: 700px) {
-      .fields-grid,
-      .grid-2 {
+      .fields-grid {
         grid-template-columns: 1fr;
       }
 
@@ -629,6 +701,15 @@
       .nav-brand {
         font-size: 0.9rem;
       }
+
+      .item-compact {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+          "badge name remove"
+          "qty qty qty"
+          "condition condition condition"
+          "photo notes notes";
+      }
     }
   </style>
 </head>
@@ -636,7 +717,7 @@
 
   <nav class="navbar">
     <div class="nav-brand">
-      <span>نظام جرد العدد والادوات الخاصة بالموظفين</span>
+      <span>استمارة جرد العدد والادوات الخاصة بالموظفين</span>
     </div>
     <div class="nav-actions">
       <button id="btnShowForm" class="btn btn-outline hidden" onclick="switchView('form')">العودة للاستمارة</button>
@@ -647,7 +728,7 @@
 
   <main id="formView" class="container">
     <header class="page-hero">
-      <h1>نظام جرد العدد والادوات الخاصة بالموظفين</h1>
+      <h1>استمارة جرد العدد والادوات الخاصة بالموظفين</h1>
       <p>سجّل قطع العدد والأدوات الخاصة بك أو بعدة الموقع بسهولة، مع إرفاق الصور وحالة كل قطعة.</p>
     </header>
 
@@ -894,50 +975,20 @@
       itemCounter++;
       const id = itemCounter;
       const container = document.getElementById('itemsContainer');
+      const canRemove = document.querySelectorAll('.item-block').length > 0;
 
       const card = document.createElement('div');
       card.className = 'item-block';
       card.id = `item-card-${id}`;
       card.innerHTML = `
-        <div class="item-header">
-          <span class="item-badge">القطعة رقم #${document.querySelectorAll('.item-block').length + 1}</span>
-          ${document.querySelectorAll('.item-block').length > 0 ? `
-            <button type="button" class="btn btn-danger-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="removeItemCard('item-card-${id}')">
-              🗑️ حذف القطعة
-            </button>` : ''}
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label class="field-label">اسم القطعة <span class="req-star">*</span></label>
-            <input type="text" class="text-input full-width item-name" placeholder="اكتب اسم القطعة..." required />
+        <div class="item-compact">
+          <span class="item-badge">#${document.querySelectorAll('.item-block').length + 1}</span>
+          <input type="text" class="text-input item-name" placeholder="اسم القطعة *" required />
+          <div class="qty-control" title="العدد">
+            <button type="button" class="qty-btn" onclick="changeQty(this, -1)">-</button>
+            <input type="number" class="qty-input item-qty" value="1" min="1" required />
+            <button type="button" class="qty-btn" onclick="changeQty(this, 1)">+</button>
           </div>
-          <div class="field">
-            <label class="field-label">العدد <span class="req-star">*</span></label>
-            <div class="qty-control">
-              <button type="button" class="qty-btn" onclick="changeQty(this, -1)">-</button>
-              <input type="number" class="qty-input item-qty" value="1" min="1" required />
-              <button type="button" class="qty-btn" onclick="changeQty(this, 1)">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="field" style="margin-bottom: 18px;">
-          <label class="field-label">صورة لكل قطعة <span class="req-star">*</span></label>
-          <p style="font-size:0.82rem; color: var(--text-secondary); margin-bottom:8px;">يمكنك تحميل صورة واضحة للقطعة (الحد الأقصى 10 MB).</p>
-          <label class="upload-box">
-            <span>⬆️ إضافة ملف / صورة</span>
-            <input type="file" accept="image/*" class="item-file" style="display:none;" onchange="handleImageUpload(this)" required />
-          </label>
-          <input type="hidden" class="item-img-data" />
-          <div class="preview-wrapper">
-            <img class="preview-img" src="" alt="معاينة" />
-            <span class="file-name-label" style="font-size:0.85rem; color: var(--text-secondary);"></span>
-          </div>
-        </div>
-
-        <div class="field" style="margin-bottom: 18px;">
-          <label class="field-label">حالة القطعة <span class="req-star">*</span></label>
           <div class="radio-group">
             <label class="radio-option">
               <input type="radio" name="condition_${id}" value="ممتازة" required />
@@ -949,14 +1000,20 @@
             </label>
             <label class="radio-option">
               <input type="radio" name="condition_${id}" value="بحاجة الى صيانة" required />
-              <span>بحاجة الى صيانة</span>
+              <span>صيانة</span>
             </label>
           </div>
+          <label class="upload-box" title="صورة القطعة (حد أقصى 10 MB)">
+            <span>📷 صورة</span>
+            <input type="file" accept="image/*" class="item-file" style="display:none;" onchange="handleImageUpload(this)" required />
+          </label>
+          <input type="text" class="text-input item-notes" placeholder="ملاحظات" />
+          <button type="button" class="btn-remove-item ${canRemove ? '' : 'invisible'}" onclick="removeItemCard('item-card-${id}')" title="حذف القطعة">✕</button>
         </div>
-
-        <div class="field">
-          <label class="field-label">الملاحظات الخاصة بكل قطعة</label>
-          <input type="text" class="text-input full-width item-notes" placeholder="أضف ملاحظة إن وجدت" />
+        <input type="hidden" class="item-img-data" />
+        <div class="preview-wrapper">
+          <img class="preview-img" src="" alt="معاينة" />
+          <span class="file-name-label"></span>
         </div>
       `;
       container.appendChild(card);
@@ -972,9 +1029,15 @@
     }
 
     function renumberItems() {
-      document.querySelectorAll('.item-block').forEach((card, idx) => {
+      const cards = document.querySelectorAll('.item-block');
+      cards.forEach((card, idx) => {
         const badge = card.querySelector('.item-badge');
-        if (badge) badge.textContent = `القطعة رقم #${idx + 1}`;
+        if (badge) badge.textContent = `#${idx + 1}`;
+        const removeBtn = card.querySelector('.btn-remove-item');
+        if (removeBtn) {
+          if (cards.length > 1) removeBtn.classList.remove('invisible');
+          else removeBtn.classList.add('invisible');
+        }
       });
     }
 
@@ -1275,7 +1338,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `نظام_جرد_العدد_والادوات_${new Date().toISOString().slice(0,10)}.xls`;
+      a.download = `استمارة_جرد_العدد_والادوات_${new Date().toISOString().slice(0,10)}.xls`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('تم تحميل ملف Excel بنجاح');
@@ -1311,7 +1374,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `نظام_جرد_العدد_والادوات_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `استمارة_جرد_العدد_والادوات_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
