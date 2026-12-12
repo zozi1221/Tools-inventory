@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام جرد العدد والادوات الخاصة بالموظفين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f2eb;
+      --bg-card: #ffffff;
+      --accent: #7a6b48;
+      --accent-hover: #635639;
+      --accent-soft: #f0ece1;
+      --border-color: #dadce0;
+      --text-primary: #202124;
+      --text-secondary: #5f6368;
+      --danger: #d93025;
+      --success: #188038;
+      --warning: #e37400;
+      --radius: 10px;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* الشريط العلوي */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon-lg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .title-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-with-icon h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: #f8f9fa;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-success {
+      background-color: #188038;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: #13692e;
+    }
+
+    .btn-danger-outline {
+      background-color: #fff;
+      border: 1px solid #f5c2c7;
+      color: var(--danger);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: #fce8e6;
+    }
+
+    /* حاوية النموذج */
+    .container {
+      max-width: 760px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .admin-container {
+      max-width: 1150px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* بطاقات جوجل فورم */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .header-card {
+      border-top: 10px solid var(--accent);
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border-color);
+      margin: 12px 0;
+    }
+
+    .required-note {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-right: 4px;
+    }
+
+    /* حقول الإدخال بنمط Google Forms */
+    .text-input {
+      width: 100%;
+      max-width: 450px;
+      border: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 4px;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+      background: transparent;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .text-input.full-width {
+      max-width: 100%;
+    }
+
+    /* خيارات الراديو */
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+      width: fit-content;
+    }
+
+    .radio-option:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* بطاقة القطعة الديناميكية */
+    .item-block {
+      border-right: 4px solid var(--accent);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .item-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .title-with-icon h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    /* عداد الكمية اليدوي */
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 180px;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border-color);
+      background: #f8f9fa;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--accent);
+    }
+
+    .qty-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .qty-input {
+      width: 70px;
+      text-align: center;
+      padding: 6px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* رفع الصورة */
+    .upload-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: #1a73e8;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .upload-box:hover {
+      background: #f1f3f4;
+    }
+
+    .preview-wrapper {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .add-item-bar {
+      display: flex;
+      justify-content: center;
+      margin: 18px 0 24px;
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    /* النوافذ المنبثقة (Modal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .modal-card h3 {
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* لوحة تحكم الإدارة */
+    .hidden {
+      display: none !important;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #fff;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-title {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .table-wrapper {
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: right;
+      border-bottom: 1px solid #eee;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-excellent { background: #e6f4ea; color: #188038; }
+    .badge-damaged { background: #fce8e6; color: #d93025; }
+    .badge-maintenance { background: #fef7e0; color: #e37400; }
+
+    .thumb-table {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid #ddd;
+    }
+
+    .code-box {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #323232;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 2000;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span>نظام جرد العدد والادوات الخاصة بالموظفين</span>
+    </div>
+    <div class="nav-actions">
+      <button id="btnShowForm" class="btn btn-outline hidden" onclick="switchView('form')">العودة للاستمارة</button>
+      <button id="btnAdminLogin" class="btn btn-primary" onclick="openLoginModal()">دخول الإدارة</button>
+      <button id="btnAdminLogout" class="btn btn-danger-outline hidden" onclick="logoutAdmin()">تسجيل خروج</button>
+    </div>
+  </nav>
+
+  <!-- ==================== 1. صفحة نموذج الجرد للموظفين ==================== -->
+  <main id="formView" class="container">
+    <form id="inventoryForm" onsubmit="handleFormSubmit(event)">
+      
+      <!-- بطاقة العنوان -->
+      <div class="form-card header-card">
+        <div class="title-with-icon">
+          <h1>نظام جرد العدد والادوات الخاصة بالموظفين</h1>
+        </div>
+        <div class="divider"></div>
+        <span class="required-note">* تشير إلى أن السؤال مطلوب</span>
+      </div>
+
+      <!-- اسم الموظف -->
+      <div class="form-card">
+        <label class="field-label" for="employeeName">اسم الموظف <span class="req-star">*</span></label>
+        <input type="text" id="employeeName" class="text-input" placeholder="إجابتك" required />
+      </div>
+
+      <!-- الموقع -->
+      <div class="form-card">
+        <label class="field-label" for="locationName">الموقع</label>
+        <input type="text" id="locationName" class="text-input" placeholder="إجابتك" />
+      </div>
+
+      <!-- اصل العدة -->
+      <div class="form-card">
+        <label class="field-label">اصل العدة <span class="req-star">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="toolOrigin" value="عدتي" required />
+            <span>عدتي</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="toolOrigin" value="عدة الموقع" required />
+            <span>عدة الموقع</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- حاوية القطع الديناميكية -->
+      <div id="itemsContainer"></div>
+
+      <!-- زر إضافة قطعة جديدة -->
+      <div class="add-item-bar">
+        <button type="button" class="btn btn-outline" style="background:#fff; border-color: var(--accent); color: var(--accent);" onclick="addItemCard()">
+          ➕ إضافة قطعة أخرى إلى الجرد
+        </button>
+      </div>
+
+      <!-- أزرار الإرسال والمسح -->
+      <div class="form-footer">
+        <button type="submit" id="submitBtn" class="btn btn-primary" style="padding: 10px 28px; font-size: 1rem;">إرسال</button>
+        <button type="button" class="btn" style="color: var(--accent); background: transparent;" onclick="resetForm()">محو النموذج</button>
+      </div>
+
+    </form>
+
+    <!-- رسالة نجاح الإرسال -->
+    <div id="successCard" class="form-card header-card hidden" style="text-align: center; padding: 36px 24px;">
+      <div style="font-size: 3rem; margin-bottom: 10px;">✅</div>
+      <h2 style="margin-bottom: 8px;">تم تسجيل ردك بنجاح!</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">تم حفظ بيانات جرد العدد والأدوات وإرسالها إلى سجل الإدارة / Excel.</p>
+      <button type="button" class="btn btn-primary" onclick="startNewResponse()">إرسال رد آخر</button>
+    </div>
+  </main>
+
+  <!-- ==================== 2. لوحة تحكم الأدمن (Admin Panel) ==================== -->
+  <section id="adminView" class="admin-container hidden">
+    
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+      <div>
+        <h2 style="color: var(--accent); font-weight:800;">لوحة تحكم الإدارة - سجل الجرد</h2>
+        <p style="color: var(--text-secondary); font-size:0.9rem;">إدارة ومتابعة جميع الردود وتصديرها إلى ملفات Excel</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="exportToExcelXLS()">📊 تصدير إلى Excel (.xls)</button>
+        <button class="btn btn-outline" style="background:#fff;" onclick="exportToCSV()">📄 تصدير CSV</button>
+      </div>
+    </div>
+
+    <!-- الإحصائيات -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">إجمالي الاستمارات المُرسلة</div>
+        <div class="stat-value" id="statForms">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">إجمالي عدد القطع المجردة</div>
+        <div class="stat-value" id="statTotalItems">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">قطع بحالة ممتازة</div>
+        <div class="stat-value" style="color: var(--success);" id="statExcellent">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">تالفة / بحاجة لصيانة</div>
+        <div class="stat-value" style="color: var(--danger);" id="statIssues">0</div>
+      </div>
+    </div>
+
+    <!-- تبويبات الأدمن -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" id="tabRecordsBtn" onclick="switchAdminTab('records')">📋 سجل الردود والقطع</button>
+      <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">⚙️ الربط السحابي مع Excel وإعدادات الأمان</button>
+    </div>
+
+    <!-- تبويب 1: جدول البيانات -->
+    <div id="adminRecordsTab">
+      <div class="form-card" style="padding: 14px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="searchInput" class="input-box" style="max-width: 280px;" placeholder="🔍 بحث باسم الموظف، الموقع، أو القطعة..." oninput="renderAdminTable()" />
+        <select id="statusFilter" class="input-box" style="max-width: 190px;" onchange="renderAdminTable()">
+          <option value="all">جميع الحالات</option>
+          <option value="ممتازة">ممتازة</option>
+          <option value="تالفة">تالفة</option>
+          <option value="بحاجة الى صيانة">بحاجة الى صيانة</option>
+        </select>
+        <button class="btn btn-danger-outline" style="margin-right:auto;" onclick="clearAllRecords()">🗑️ مسح السجل المحلي</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>التاريخ والوقت</th>
+              <th>اسم الموظف</th>
+              <th>الموقع</th>
+              <th>أصل العدة</th>
+              <th>اسم القطعة</th>
+              <th>العدد</th>
+              <th>الصورة</th>
+              <th>حالة القطعة</th>
+              <th>الملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- تبويب 2: إعدادات الربط مع Google Sheets والأمان -->
+    <div id="adminSettingsTab" class="hidden">
+      <div class="form-card">
+        <h3 style="color: var(--accent); margin-bottom: 10px;">🔗 الربط المباشر مع Google Sheets (Excel السحابي)</h3>
+        <p style="font-size:0.9rem; color: var(--text-secondary); margin-bottom:14px;">
+          لإرسال كل استمارة يملؤها الموظفون تلقائياً إلى جدول Excel في Google Sheets، الصق رابط <strong>Web App URL</strong> أدناه:
+        </p>
+        <div class="input-group">
+          <label>رابط Google Apps Script Web App:</label>
+          <input type="url" id="sheetWebhookInput" class="input-box" placeholder="https://script.google.com/macros/s/..." />
+        </div>
+        <button class="btn btn-primary" onclick="saveWebhookUrl()">💾 حفظ رابط الربط</button>
+
+        <div class="divider" style="margin: 20px 0;"></div>
+        <h4 style="margin-bottom:8px;">خطوات الربط السريع:</h4>
+        <ol style="padding-right: 20px; font-size:0.88rem; color: var(--text-secondary); line-height:1.8;">
+          <li>افتح ملف Google Sheets جديد، ومن القائمة اختر <strong>الإضافات (Extensions) &gt; Apps Script</strong>.</li>
+          <li>احذف الكود الموجود والصق الكود التالي ثم اضغط <strong>نشر (Deploy) &gt; نشر جديد (New deployment)</strong> من نوع <strong>تطبيق ويب (Web App)</strong> واجعل الوصول لـ <strong>الجميع (Anyone)</strong>:</li>
+        </ol>
+        <div class="code-box" id="appsScriptCode">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["التاريخ", "اسم الموظف", "الموقع", "اصل العدة", "اسم القطعة", "العدد", "حالة القطعة", "الملاحظات"]);
+  }
+  data.items.forEach(function(item) {
+    sheet.appendRow([
+      data.timestamp,
+      data.employeeName,
+      data.locationName,
+      data.toolOrigin,
+      item.name,
+      item.qty,
+      item.condition,
+      item.notes
+    ]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+}</div>
+        <button class="btn btn-outline" onclick="copyAppsScript()">📋 نسخ كود Apps Script</button>
+      </div>
+
+      <div class="form-card">
+        <h3 style="color: var(--accent); margin-bottom: 12px;"> تغيير بيانات دخول الإدارة (Admin)</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; max-width:500px;">
+          <div class="input-group">
+            <label>اسم المستخدم الجديد:</label>
+            <input type="text" id="newAdminUser" class="input-box" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label>كلمة المرور الجديدة:</label>
+            <input type="password" id="newAdminPass" class="input-box" autocomplete="new-password" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="updateAdminCredentials()">تحديث بيانات الدخول</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- نافذة تسجيل دخول الأدمن (اسم المستخدم واضح وكلمة المرور مخفية) -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>تسجيل دخول الإدارة</h3>
+      <p style="font-size:0.85rem; color: var(--text-secondary); margin-bottom:14px;">
+        هذه الصفحة مخصصة للمسؤولين فقط لعرض وتصدير بيانات الجرد.
+      </p>
+      <form onsubmit="handleAdminLogin(event)" autocomplete="off">
+        <div class="input-group">
+          <label for="loginUser">اسم المستخدم</label>
+          <input type="text" id="loginUser" class="input-box" autocomplete="off" required />
+        </div>
+        <div class="input-group">
+          <label for="loginPass">كلمة المرور</label>
+          <input type="password" id="loginPass" class="input-box" autocomplete="new-password" required />
+        </div>
+        <div id="loginError" style="color: var(--danger); font-size:0.85rem; margin-bottom:10px; display:none;">
+          اسم المستخدم أو كلمة المرور غير صحيحة!
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeLoginModal()">إلغاء</button>
+          <button type="submit" class="btn btn-primary">دخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تكبير الصورة -->
+  <div id="imageModal" class="modal-backdrop" onclick="this.style.display='none'">
+    <div style="background:#fff; padding:10px; border-radius:10px; max-width:90vw; max-height:90vh;">
+      <img id="fullPreviewImg" src="" style="max-width:100%; max-height:80vh; border-radius:6px;" />
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'employee_tools_inventory_records_v1';
+    const ADMIN_CRED_KEY = 'employee_tools_admin_cred_v1';
+    const WEBHOOK_KEY = 'employee_tools_sheet_webhook_v1';
+
+    let itemCounter = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!localStorage.getItem(ADMIN_CRED_KEY)) {
+        localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify({ user: 'admin', pass: '1234' }));
+      }
+      addItemCard();
+      const savedWebhook = localStorage.getItem(WEBHOOK_KEY) || '';
+      document.getElementById('sheetWebhookInput').value = savedWebhook;
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function addItemCard() {
+      itemCounter++;
+      const id = itemCounter;
+      const container = document.getElementById('itemsContainer');
+
+      const card = document.createElement('div');
+      card.className = 'form-card item-block';
+      card.id = `item-card-${id}`;
+      card.innerHTML = `
+        <div class="item-header">
+          <span class="item-badge">القطعة رقم #${document.querySelectorAll('.item-block').length + 1}</span>
+          ${document.querySelectorAll('.item-block').length > 0 ? `
+            <button type="button" class="btn btn-danger-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="removeItemCard('item-card-${id}')">
+              🗑️ حذف القطعة
+            </button>` : ''}
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">اسم القطعة <span class="req-star">*</span></label>
+            <input type="text" class="text-input full-width item-name" placeholder="اكتب اسم القطعة يدوياً..." required />
+          </div>
+          <div>
+            <label class="field-label">العدد <span class="req-star">*</span></label>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" onclick="changeQty(this, -1)">-</button>
+              <input type="number" class="qty-input item-qty" value="1" min="1" required />
+              <button type="button" class="qty-btn" onclick="changeQty(this, 1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label class="field-label">صورة لكل قطعة <span class="req-star">*</span></label>
+          <p style="font-size:0.82rem; color: var(--text-secondary); margin-bottom:8px;">يمكنك تحميل صورة واضحة للقطعة (الحد الأقصى 10 MB).</p>
+          <label class="upload-box">
+            <span>⬆️ إضافة ملف / صورة</span>
+            <input type="file" accept="image/*" class="item-file" style="display:none;" onchange="handleImageUpload(this)" required />
+          </label>
+          <input type="hidden" class="item-img-data" />
+          <div class="preview-wrapper">
+            <img class="preview-img" src="" alt="معاينة" />
+            <span class="file-name-label" style="font-size:0.85rem; color: var(--text-secondary);"></span>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label class="field-label">حالة القطعة <span class="req-star">*</span></label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="condition_${id}" value="ممتازة" required />
+              <span>ممتازة</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="condition_${id}" value="تالفة" required />
+              <span>تالفة</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="condition_${id}" value="بحاجة الى صيانة" required />
+              <span>بحاجة الى صيانة</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">الملاحظات الخاصة بكل قطعة</label>
+          <input type="text" class="text-input full-width item-notes" placeholder="إجابتك" />
+        </div>
+      `;
+      container.appendChild(card);
+      renumberItems();
+    }
+
+    function removeItemCard(cardId) {
+      const el = document.getElementById(cardId);
+      if (el) {
+        el.remove();
+        renumberItems();
+      }
+    }
+
+    function renumberItems() {
+      document.querySelectorAll('.item-block').forEach((card, idx) => {
+        const badge = card.querySelector('.item-badge');
+        if (badge) badge.textContent = `القطعة رقم #${idx + 1}`;
+      });
+    }
+
+    function changeQty(btn, delta) {
+      const input = btn.parentElement.querySelector('.item-qty');
+      let val = parseInt(input.value) || 1;
+      val = Math.max(1, val + delta);
+      input.value = val;
+    }
+
+    function handleImageUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        alert('حجم الملف يتجاوز 10 MB');
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 450;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          const card = input.closest('.item-block');
+          card.querySelector('.item-img-data').value = compressedDataUrl;
+          const previewWrap = card.querySelector('.preview-wrapper');
+          previewWrap.style.display = 'flex';
+          previewWrap.querySelector('.preview-img').src = compressedDataUrl;
+          previewWrap.querySelector('.file-name-label').textContent = file.name;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الإرسال...';
+
+      const employeeName = document.getElementById('employeeName').value.trim();
+      const locationName = document.getElementById('locationName').value.trim() || 'غير محدد';
+      const toolOrigin = document.querySelector('input[name="toolOrigin"]:checked').value;
+
+      const items = [];
+      document.querySelectorAll('.item-block').forEach(card => {
+        const name = card.querySelector('.item-name').value.trim();
+        const qty = parseInt(card.querySelector('.item-qty').value) || 1;
+        const image = card.querySelector('.item-img-data').value;
+        const condition = card.querySelector('input[type="radio"]:checked').value;
+        const notes = card.querySelector('.item-notes').value.trim() || '-';
+        items.push({ name, qty, image, condition, notes });
+      });
+
+      const record = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('ar-IQ'),
+        employeeName,
+        locationName,
+        toolOrigin,
+        items
+      };
+
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      existing.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+      const webhookUrl = localStorage.getItem(WEBHOOK_KEY);
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+        } catch (err) {
+          console.error('Webhook error:', err);
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'إرسال';
+      document.getElementById('inventoryForm').classList.add('hidden');
+      document.getElementById('successCard').classList.remove('hidden');
+      showToast('تم حفظ بيانات الجرد بنجاح!');
+    }
+
+    function resetForm() {
+      document.getElementById('inventoryForm').reset();
+      document.getElementById('itemsContainer').innerHTML = '';
+      itemCounter = 0;
+      addItemCard();
+    }
+
+    function startNewResponse() {
+      resetForm();
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('inventoryForm').classList.remove('hidden');
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginError').style.display = 'none';
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginModal').style.display = 'none';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      const saved = JSON.parse(localStorage.getItem(ADMIN_CRED_KEY));
+
+      if (u === saved.user && p === saved.pass) {
+        closeLoginModal();
+        switchView('admin');
+        showToast('مرحباً بك في لوحة تحكم الإدارة');
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    function logoutAdmin() {
+      switchView('form');
+      showToast('تم تسجيل الخروج من لوحة الإدارة');
+    }
+
+    function switchView(view) {
+      if (view === 'admin') {
+        document.getElementById('formView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        document.getElementById('btnAdminLogin').classList.add('hidden');
+        document.getElementById('btnShowForm').classList.remove('hidden');
+        document.getElementById('btnAdminLogout').classList.remove('hidden');
+        renderAdminTable();
+      } else {
+        document.getElementById('adminView').classList.add('hidden');
+        document.getElementById('formView').classList.remove('hidden');
+        document.getElementById('btnAdminLogin').classList.remove('hidden');
+        document.getElementById('btnShowForm').classList.add('hidden');
+        document.getElementById('btnAdminLogout').classList.add('hidden');
+      }
+    }
+
+    function switchAdminTab(tab) {
+      if (tab === 'records') {
+        document.getElementById('adminRecordsTab').classList.remove('hidden');
+        document.getElementById('adminSettingsTab').classList.add('hidden');
+        document.getElementById('tabRecordsBtn').classList.add('active');
+        document.getElementById('tabSettingsBtn').classList.remove('active');
+      } else {
+        document.getElementById('adminRecordsTab').classList.add('hidden');
+        document.getElementById('adminSettingsTab').classList.remove('hidden');
+        document.getElementById('tabRecordsBtn').classList.remove('active');
+        document.getElementById('tabSettingsBtn').classList.add('active');
+      }
+    }
+
+    function renderAdminTable() {
+      const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      let totalItems = 0, excellentCount = 0, issuesCount = 0;
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '';
+
+      let rowIndex = 0;
+      records.forEach(rec => {
+        rec.items.forEach(item => {
+          totalItems += item.qty;
+          if (item.condition === 'ممتازة') excellentCount += item.qty;
+          else issuesCount += item.qty;
+
+          const matchSearch =
+            rec.employeeName.toLowerCase().includes(search) ||
+            rec.locationName.toLowerCase().includes(search) ||
+            item.name.toLowerCase().includes(search);
+
+          const matchStatus = statusFilter === 'all' || item.condition === statusFilter;
+
+          if (matchSearch && matchStatus) {
+            rowIndex++;
+            let badgeClass = 'badge-excellent';
+            if (item.condition === 'تالفة') badgeClass = 'badge-damaged';
+            else if (item.condition === 'بحاجة الى صيانة') badgeClass = 'badge-maintenance';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${rowIndex}</td>
+              <td style="font-size:0.8rem; color:#555;">${rec.timestamp}</td>
+              <td><strong>${rec.employeeName}</strong></td>
+              <td>${rec.locationName}</td>
+              <td>${rec.toolOrigin}</td>
+              <td><strong>${item.name}</strong></td>
+              <td><span style="background:#f0ece1; padding:2px 8px; border-radius:6px; font-weight:700;">${item.qty}</span></td>
+              <td>
+                ${item.image ? `<img src="${item.image}" class="thumb-table" onclick="previewFullImage('${item.image}')" title="اضغط للتكبير" />` : '-'}
+              </td>
+              <td><span class="badge ${badgeClass}">${item.condition}</span></td>
+              <td>${item.notes}</td>
+            `;
+            tbody.appendChild(tr);
+          }
+        });
+      });
+
+      if (rowIndex === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#777;">لا توجد بيانات مطابقة حالياً</td></tr>`;
+      }
+
+      document.getElementById('statForms').textContent = records.length;
+      document.getElementById('statTotalItems').textContent = totalItems;
+      document.getElementById('statExcellent').textContent = excellentCount;
+      document.getElementById('statIssues').textContent = issuesCount;
+    }
+
+    function previewFullImage(src) {
+      document.getElementById('fullPreviewImg').src = src;
+      document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    function clearAllRecords() {
+      if (confirm('هل أنت متأكد من مسح جميع السجلات المحفوظة محلياً؟')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderAdminTable();
+        showToast('تم مسح السجل بنجاح');
+      }
+    }
+
+    function exportToExcelXLS() {
+      const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (records.length === 0) {
+        alert('لا توجد بيانات لتصديرها!');
+        return;
+      }
+
+      let tableHTML = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body dir="rtl">
+        <table border="1">
+          <thead>
+            <tr style="background-color:#7a6b48; color:#ffffff; font-weight:bold;">
+              <th>التاريخ والوقت</th>
+              <th>اسم الموظف</th>
+              <th>الموقع</th>
+              <th>اصل العدة</th>
+              <th>اسم القطعة</th>
+              <th>العدد</th>
+              <th>حالة القطعة</th>
+              <th>الملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      records.forEach(rec => {
+        rec.items.forEach(item => {
+          tableHTML += `
+            <tr>
+              <td>${rec.timestamp}</td>
+              <td>${rec.employeeName}</td>
+              <td>${rec.locationName}</td>
+              <td>${rec.toolOrigin}</td>
+              <td>${item.name}</td>
+              <td>${item.qty}</td>
+              <td>${item.condition}</td>
+              <td>${item.notes}</td>
+            </tr>
+          `;
+        });
+      });
+
+      tableHTML += `</tbody></table></body></html>`;
+
+      const blob = new Blob(['\ufeff', tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نظام_جرد_العدد_والادوات_${new Date().toISOString().slice(0,10)}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف Excel بنجاح');
+    }
+
+    function exportToCSV() {
+      const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (records.length === 0) {
+        alert('لا توجد بيانات لتصديرها!');
+        return;
+      }
+
+      const headers = ['التاريخ والوقت', 'اسم الموظف', 'الموقع', 'اصل العدة', 'اسم القطعة', 'العدد', 'حالة القطعة', 'الملاحظات'];
+      const rows = [headers.join(',')];
+
+      records.forEach(rec => {
+        rec.items.forEach(item => {
+          const row = [
+            `"${rec.timestamp}"`,
+            `"${rec.employeeName}"`,
+            `"${rec.locationName}"`,
+            `"${rec.toolOrigin}"`,
+            `"${item.name}"`,
+            item.qty,
+            `"${item.condition}"`,
+            `"${item.notes}"`
+          ];
+          rows.push(row.join(','));
+        });
+      });
+
+      const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نظام_جرد_العدد_والادوات_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveWebhookUrl() {
+      const url = document.getElementById('sheetWebhookInput').value.trim();
+      localStorage.setItem(WEBHOOK_KEY, url);
+      showToast('تم حفظ رابط Google Sheets بنجاح');
+    }
+
+    function copyAppsScript() {
+      const code = document.getElementById('appsScriptCode').textContent;
+      navigator.clipboard.writeText(code);
+      showToast('تم نسخ كود Apps Script');
+    }
+
+    function updateAdminCredentials() {
+      const newUser = document.getElementById('newAdminUser').value.trim();
+      const newPass = document.getElementById('newAdminPass').value.trim();
+      if (!newUser || !newPass) {
+        alert('يرجى إدخال اسم المستخدم وكلمة المرور الجديدين');
+        return;
+      }
+      localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify({ user: newUser, pass: newPass }));
+      document.getElementById('newAdminUser').value = '';
+      document.getElementById('newAdminPass').value = '';
+      showToast('تم تحديث بيانات دخول الإدارة بنجاح');
+    }
+  </script>
+</body>
+</html>
