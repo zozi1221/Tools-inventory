@@ -1,23 +1,2 @@
-إعداد التخزين المركزي (Google Sheets) — مرة واحدة فقط
-================================================
-
-1) افتح Google Sheets وأنشئ جدولاً جديداً.
-2) من القائمة: Extensions > Apps Script
-3) احذف الكود الافتراضي، ثم افتح ملف المشروع:
-   apps-script/Code.gs
-   والصقه بالكامل في محرر Apps Script واحفظ.
-4) Deploy > New deployment
-   - Type: Web app
-   - Execute as: Me
-   - Who has access: Anyone
-5) انسخ رابط Web App (ينتهي عادة بـ /exec)
-6) أرسل الرابط للمطور، أو الصقه بنفسك في index.html داخل:
-   const SHEET_WEBAPP_URL = 'رابطك_هنا';
-7) ارفع التعديل على Git ليعاد نشر Vercel.
-
-بعدها:
-- أي موظف يضغط «إرسال» تُحفظ البيانات في Google Sheets
-- المدير يدخل بـ:
-  المستخدم: solid@dev
-  كلمة المرور: ae1234
-  ويرى كل السجلات من لوحة الإدارة
+(ملغى) تم استبدال طريقة Google Sheets بالتخزين عبر Firebase.
+راجع ملف SETUP-FIREBASE.txt

@@ -1,0 +1,22 @@
+إعداد التخزين المركزي (Firebase) — مرة واحدة
+==========================================
+
+الهدف:
+- أي موظف يملأ الاستمارة من أي جهاز
+- المدير يدخل من أي جهاز بـ solid@dev / ae1234 ويرى كل الإرسالات
+
+الخطوات:
+1) افتح https://console.firebase.google.com وأنشئ مشروعاً جديداً.
+2) Build > Firestore Database > Create database
+   - اختر production mode
+   - Rules: الصق محتوى ملف firestore.rules ثم Publish
+3) Build > Storage > Get started
+   - Rules: الصق محتوى ملف storage.rules ثم Publish
+4) Project settings (رمز الترس) > Your apps > Add app > Web
+5) انسخ كائن firebaseConfig (apiKey, authDomain, projectId, ...)
+6) الصقه داخل index.html في FIREBASE_CONFIG
+7) ارفع على Git ليظهر على Vercel
+
+دخول الإدارة:
+المستخدم: solid@dev
+كلمة المرور: ae1234

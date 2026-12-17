@@ -819,7 +819,7 @@
 
     <div class="admin-tabs">
       <button class="tab-btn active" id="tabRecordsBtn" onclick="switchAdminTab('records')">📋 سجل الردود والقطع</button>
-      <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">⚙️ إعداد الربط مع Google Sheets</button>
+      <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">⚙️ إعداد التخزين المركزي</button>
     </div>
 
     <div id="adminRecordsTab">
@@ -832,7 +832,7 @@
           <option value="تالفة">تالفة</option>
           <option value="بحاجة الى صيانة">بحاجة الى صيانة</option>
         </select>
-        <button class="btn btn-outline" style="margin-right:auto; background:#fff;" onclick="loadRecordsFromServer()">🔄 تحديث من Google Sheets</button>
+        <button class="btn btn-outline" style="margin-right:auto; background:#fff;" onclick="loadRecordsFromServer()">🔄 تحديث السجل</button>
       </div>
 
       <div class="table-wrapper">
@@ -858,27 +858,24 @@
 
     <div id="adminSettingsTab" class="hidden">
       <div class="form-card">
-        <h3 style="color: var(--accent); margin-bottom: 10px;">🔗 التخزين المركزي عبر Google Sheets</h3>
+        <h3 style="color: var(--accent); margin-bottom: 10px;">☁️ التخزين المركزي (يعمل من أي جهاز)</h3>
         <p style="font-size:0.9rem; color: var(--text-secondary); margin-bottom:14px;">
-          جميع إرسالات الموظفين تُحفظ في Google Sheets. رابط Web App يُثبَّت في كود الموقع (ليس محلياً في المتصفح) حتى يعمل لكل المستخدمين.
+          عند إرسال الاستمارة من أي جهاز تُحفظ في السحابة، وتظهر مباشرة في لوحة الإدارة من أي جهاز بعد تسجيل الدخول.
         </p>
         <div class="input-group">
-          <label>حالة الربط الحالي:</label>
-          <input type="text" id="sheetWebhookStatus" class="input-box" readonly />
+          <label>حالة الربط:</label>
+          <input type="text" id="firebaseStatus" class="input-box" readonly />
         </div>
 
         <div class="divider" style="margin: 20px 0;"></div>
         <h4 style="margin-bottom:8px;">خطوات الإعداد (مرة واحدة):</h4>
         <ol style="padding-right: 20px; font-size:0.88rem; color: var(--text-secondary); line-height:1.8;">
-          <li>افتح ملف Google Sheets جديد، ومن القائمة اختر <strong>الإضافات (Extensions) &gt; Apps Script</strong>.</li>
-          <li>احذف أي كود قديم والصق محتوى ملف <strong>apps-script/Code.gs</strong> من المشروع (أو انسخه بالزر أدناه).</li>
-          <li>اضغط <strong>نشر (Deploy) &gt; نشر جديد (New deployment)</strong> من نوع <strong>تطبيق ويب (Web App)</strong>.</li>
-          <li>Execute as: <strong>Me</strong> — Who has access: <strong>Anyone</strong>.</li>
-          <li>انسخ رابط Web App وأرسله للمطور لتثبيته داخل <code>SHEET_WEBAPP_URL</code> في الموقع ثم إعادة النشر على Vercel.</li>
+          <li>ادخل إلى <strong>https://console.firebase.google.com</strong> وأنشئ مشروعاً جديداً.</li>
+          <li>فعّل <strong>Firestore Database</strong> (ابدأ في وضع الإنتاج ثم الصق القواعد من ملف <code>firestore.rules</code>).</li>
+          <li>فعّل <strong>Storage</strong> والصق قواعد <code>storage.rules</code>.</li>
+          <li>من Project settings أضف تطبيق Web وانسخ إعدادات Firebase.</li>
+          <li>الصق الإعدادات داخل <code>FIREBASE_CONFIG</code> في ملف <code>index.html</code> ثم ارفع على Git/Vercel.</li>
         </ol>
-        <p style="font-size:0.85rem; color: var(--text-secondary); margin: 12px 0;">الكود الكامل موجود أيضاً في المستودع: <code>apps-script/Code.gs</code></p>
-        <button class="btn btn-outline" onclick="copyAppsScript()">📋 نسخ كود Apps Script</button>
-        <pre class="code-box hidden" id="appsScriptCode"></pre>
       </div>
 
       <div class="form-card">
@@ -886,9 +883,6 @@
         <p style="font-size:0.9rem; color: var(--text-secondary);">
           اسم المستخدم: <strong>solid@dev</strong><br>
           كلمة المرور: <strong>ae1234</strong>
-        </p>
-        <p style="font-size:0.85rem; color: var(--text-secondary); margin-top:8px;">
-          بيانات الدخول ثابتة في كود الموقع ولا تُحفظ في المتصفح.
         </p>
       </div>
     </div>
@@ -929,23 +923,49 @@
 
   <div id="toast" class="toast"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script>
-    // الصق هنا رابط Web App بعد نشر Apps Script (مثال: https://script.google.com/macros/s/XXXX/exec)
-    const SHEET_WEBAPP_URL = '';
+    // الصق إعدادات Firebase هنا من: Project settings > Your apps > Firebase SDK snippet
+    const FIREBASE_CONFIG = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
 
     const ADMIN_USER = 'solid@dev';
     const ADMIN_PASS = 'ae1234';
+    const COLLECTION_NAME = 'inventory_submissions';
 
     let itemCounter = 0;
     let cachedRecords = [];
+    let db = null;
+    let storage = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       addItemCard();
+      initFirebase();
       updateApiStatusUI();
-      // كود Apps Script للنسخ موجود في apps-script/Code.gs — نحمّل نصاً مختصراً للإرشاد
-      document.getElementById('appsScriptCode').textContent =
-        'افتح ملف apps-script/Code.gs من المشروع وانسخه كاملاً إلى Google Apps Script.';
     });
+
+    function initFirebase() {
+      if (!isApiConfigured()) return;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        db = firebase.firestore();
+        storage = firebase.storage();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        db = null;
+        storage = null;
+      }
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -1045,7 +1065,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxDim = 450;
+          const maxDim = 320;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -1054,7 +1074,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.55);
 
           const card = input.closest('.item-block');
           card.querySelector('.item-img-data').value = compressedDataUrl;
@@ -1069,34 +1089,47 @@
     }
 
     function isApiConfigured() {
-      return Boolean(SHEET_WEBAPP_URL && SHEET_WEBAPP_URL.trim());
+      return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     }
 
     function updateApiStatusUI() {
-      const statusInput = document.getElementById('sheetWebhookStatus');
+      const statusInput = document.getElementById('firebaseStatus');
       const banner = document.getElementById('apiStatusBanner');
       if (statusInput) {
         statusInput.value = isApiConfigured()
-          ? SHEET_WEBAPP_URL
-          : 'غير مهيأ — الصق رابط Web App داخل SHEET_WEBAPP_URL في index.html';
+          ? `متصل — مشروع ${FIREBASE_CONFIG.projectId}`
+          : 'غير مهيأ — الصق FIREBASE_CONFIG في index.html';
       }
       if (banner) {
+        banner.style.display = 'block';
         if (!isApiConfigured()) {
-          banner.style.display = 'block';
           banner.style.borderColor = '#e37400';
-          banner.innerHTML = '⚠️ الربط مع Google Sheets غير مهيأ بعد. من تبويب الإعدادات انشر Apps Script ثم ثبّت رابط Web App في الموقع.';
+          banner.innerHTML = '⚠️ التخزين السحابي غير مهيأ بعد. راجع تبويب الإعدادات وأضف إعدادات Firebase.';
         } else {
-          banner.style.display = 'block';
           banner.style.borderColor = '#188038';
-          banner.innerHTML = '✅ التخزين المركزي مفعّل عبر Google Sheets. البيانات مشتركة لكل المستخدمين.';
+          banner.innerHTML = '✅ التخزين المركزي مفعّل. أي استمارة من أي جهاز تظهر هنا بعد التحديث.';
         }
       }
     }
 
+    async function uploadItemImages(submissionId, items) {
+      const uploaded = [];
+      for (let i = 0; i < items.length; i++) {
+        const item = { ...items[i] };
+        if (item.image && String(item.image).startsWith('data:') && storage) {
+          const ref = storage.ref(`inventory/${submissionId}/${i}.jpg`);
+          await ref.putString(item.image, 'data_url', { contentType: 'image/jpeg' });
+          item.image = await ref.getDownloadURL();
+        }
+        uploaded.push(item);
+      }
+      return uploaded;
+    }
+
     async function handleFormSubmit(e) {
       e.preventDefault();
-      if (!isApiConfigured()) {
-        alert('النظام غير مربوط بـ Google Sheets بعد.\nيجب تثبيت رابط Web App في الموقع أولاً.');
+      if (!isApiConfigured() || !db) {
+        alert('النظام غير مربوط بالسحابة بعد.\nيجب إضافة إعدادات Firebase في الموقع أولاً.');
         return;
       }
 
@@ -1128,22 +1161,18 @@
         return;
       }
 
-      const record = {
-        id: String(Date.now()),
-        timestamp: new Date().toLocaleString('ar-IQ'),
-        employeeName,
-        locationName,
-        toolOrigin,
-        items
-      };
+      const submissionId = String(Date.now());
 
       try {
-        // text/plain يتجنب CORS preflight مع Apps Script
-        await fetch(SHEET_WEBAPP_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(record)
+        const uploadedItems = await uploadItemImages(submissionId, items);
+        await db.collection(COLLECTION_NAME).doc(submissionId).set({
+          id: submissionId,
+          timestamp: new Date().toLocaleString('ar-IQ'),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          employeeName,
+          locationName,
+          toolOrigin,
+          items: uploadedItems
         });
 
         document.getElementById('inventoryForm').classList.add('hidden');
@@ -1151,7 +1180,7 @@
         showToast('تم إرسال الجرد إلى سجل الإدارة بنجاح');
       } catch (err) {
         console.error(err);
-        alert('تعذر إرسال البيانات. تأكد من رابط Web App وصلاحية Anyone ثم أعد المحاولة.');
+        alert('تعذر إرسال البيانات. تأكد من تفعيل Firestore/Storage والقواعد ثم أعد المحاولة.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'إرسال الجرد';
@@ -1239,29 +1268,41 @@
     async function loadRecordsFromServer() {
       updateApiStatusUI();
       const tbody = document.getElementById('adminTableBody');
-      if (!isApiConfigured()) {
+      if (!isApiConfigured() || !db) {
         cachedRecords = [];
         renderAdminTable();
         tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#777;">الربط غير مهيأ بعد — راجع تبويب الإعدادات</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#777;">جاري التحميل من Google Sheets...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#777;">جاري تحميل السجلات...</td></tr>`;
 
       try {
-        const res = await fetch(SHEET_WEBAPP_URL + '?action=list', { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        if (data.status !== 'success' || !Array.isArray(data.records)) {
-          throw new Error(data.message || 'Invalid response');
+        let snap;
+        try {
+          snap = await db.collection(COLLECTION_NAME).orderBy('createdAt', 'desc').get();
+        } catch (orderErr) {
+          snap = await db.collection(COLLECTION_NAME).get();
         }
-        cachedRecords = data.records;
+        cachedRecords = snap.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: data.id || doc.id,
+            timestamp: data.timestamp || '',
+            createdAtMs: data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : Number(data.id) || 0,
+            employeeName: data.employeeName || '',
+            locationName: data.locationName || '',
+            toolOrigin: data.toolOrigin || '',
+            items: data.items || []
+          };
+        }).sort((a, b) => b.createdAtMs - a.createdAtMs);
         renderAdminTable();
-        showToast('تم تحديث السجل من Google Sheets');
+        showToast('تم تحديث السجل');
       } catch (err) {
         console.error(err);
         cachedRecords = [];
         renderAdminTable();
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#d93025;">تعذر جلب البيانات. تأكد من نشر Web App بصلاحية Anyone.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#d93025;">تعذر جلب البيانات. تأكد من قواعد Firestore.</td></tr>`;
       }
     }
 
@@ -1421,19 +1462,6 @@
       URL.revokeObjectURL(url);
     }
 
-    async function copyAppsScript() {
-      try {
-        const res = await fetch('apps-script/Code.gs');
-        if (!res.ok) throw new Error('fetch failed');
-        const code = await res.text();
-        await navigator.clipboard.writeText(code);
-        showToast('تم نسخ كود Apps Script');
-      } catch (err) {
-        const fallback = document.getElementById('appsScriptCode').textContent;
-        await navigator.clipboard.writeText(fallback);
-        showToast('انسخ يدوياً من ملف apps-script/Code.gs إن لزم');
-      }
-    }
   </script>
 </body>
 </html>
