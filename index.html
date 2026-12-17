@@ -819,10 +819,11 @@
 
     <div class="admin-tabs">
       <button class="tab-btn active" id="tabRecordsBtn" onclick="switchAdminTab('records')">📋 سجل الردود والقطع</button>
-      <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">⚙️ الربط السحابي مع Excel وإعدادات الأمان</button>
+      <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">⚙️ إعداد الربط مع Google Sheets</button>
     </div>
 
     <div id="adminRecordsTab">
+      <div id="apiStatusBanner" class="form-card" style="padding:12px 14px; margin-bottom:12px; display:none;"></div>
       <div class="form-card" style="padding: 14px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
         <input type="text" id="searchInput" class="input-box" style="max-width: 280px;" placeholder="🔍 بحث باسم الموظف، الموقع، أو القطعة..." oninput="renderAdminTable()" />
         <select id="statusFilter" class="input-box" style="max-width: 190px;" onchange="renderAdminTable()">
@@ -831,7 +832,7 @@
           <option value="تالفة">تالفة</option>
           <option value="بحاجة الى صيانة">بحاجة الى صيانة</option>
         </select>
-        <button class="btn btn-danger-outline" style="margin-right:auto;" onclick="clearAllRecords()">🗑️ مسح السجل المحلي</button>
+        <button class="btn btn-outline" style="margin-right:auto; background:#fff;" onclick="loadRecordsFromServer()">🔄 تحديث من Google Sheets</button>
       </div>
 
       <div class="table-wrapper">
@@ -857,58 +858,38 @@
 
     <div id="adminSettingsTab" class="hidden">
       <div class="form-card">
-        <h3 style="color: var(--accent); margin-bottom: 10px;">🔗 الربط المباشر مع Google Sheets (Excel السحابي)</h3>
+        <h3 style="color: var(--accent); margin-bottom: 10px;">🔗 التخزين المركزي عبر Google Sheets</h3>
         <p style="font-size:0.9rem; color: var(--text-secondary); margin-bottom:14px;">
-          لإرسال كل استمارة يملؤها الموظفون تلقائياً إلى جدول Excel في Google Sheets، الصق رابط <strong>Web App URL</strong> أدناه:
+          جميع إرسالات الموظفين تُحفظ في Google Sheets. رابط Web App يُثبَّت في كود الموقع (ليس محلياً في المتصفح) حتى يعمل لكل المستخدمين.
         </p>
         <div class="input-group">
-          <label>رابط Google Apps Script Web App:</label>
-          <input type="url" id="sheetWebhookInput" class="input-box" placeholder="https://script.google.com/macros/s/..." />
+          <label>حالة الربط الحالي:</label>
+          <input type="text" id="sheetWebhookStatus" class="input-box" readonly />
         </div>
-        <button class="btn btn-primary" onclick="saveWebhookUrl()">💾 حفظ رابط الربط</button>
 
         <div class="divider" style="margin: 20px 0;"></div>
-        <h4 style="margin-bottom:8px;">خطوات الربط السريع:</h4>
+        <h4 style="margin-bottom:8px;">خطوات الإعداد (مرة واحدة):</h4>
         <ol style="padding-right: 20px; font-size:0.88rem; color: var(--text-secondary); line-height:1.8;">
           <li>افتح ملف Google Sheets جديد، ومن القائمة اختر <strong>الإضافات (Extensions) &gt; Apps Script</strong>.</li>
-          <li>احذف الكود الموجود والصق الكود التالي ثم اضغط <strong>نشر (Deploy) &gt; نشر جديد (New deployment)</strong> من نوع <strong>تطبيق ويب (Web App)</strong> واجعل الوصول لـ <strong>الجميع (Anyone)</strong>:</li>
+          <li>احذف أي كود قديم والصق محتوى ملف <strong>apps-script/Code.gs</strong> من المشروع (أو انسخه بالزر أدناه).</li>
+          <li>اضغط <strong>نشر (Deploy) &gt; نشر جديد (New deployment)</strong> من نوع <strong>تطبيق ويب (Web App)</strong>.</li>
+          <li>Execute as: <strong>Me</strong> — Who has access: <strong>Anyone</strong>.</li>
+          <li>انسخ رابط Web App وأرسله للمطور لتثبيته داخل <code>SHEET_WEBAPP_URL</code> في الموقع ثم إعادة النشر على Vercel.</li>
         </ol>
-        <div class="code-box" id="appsScriptCode">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["التاريخ", "اسم الموظف", "الموقع", "اصل العدة", "اسم القطعة", "العدد", "حالة القطعة", "الملاحظات"]);
-  }
-  data.items.forEach(function(item) {
-    sheet.appendRow([
-      data.timestamp,
-      data.employeeName,
-      data.locationName,
-      data.toolOrigin,
-      item.name,
-      item.qty,
-      item.condition,
-      item.notes
-    ]);
-  });
-  return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
-}</div>
+        <p style="font-size:0.85rem; color: var(--text-secondary); margin: 12px 0;">الكود الكامل موجود أيضاً في المستودع: <code>apps-script/Code.gs</code></p>
         <button class="btn btn-outline" onclick="copyAppsScript()">📋 نسخ كود Apps Script</button>
+        <pre class="code-box hidden" id="appsScriptCode"></pre>
       </div>
 
       <div class="form-card">
-        <h3 style="color: var(--accent); margin-bottom: 12px;"> تغيير بيانات دخول الإدارة (Admin)</h3>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; max-width:500px;">
-          <div class="input-group">
-            <label>اسم المستخدم الجديد:</label>
-            <input type="text" id="newAdminUser" class="input-box" autocomplete="off" />
-          </div>
-          <div class="input-group">
-            <label>كلمة المرور الجديدة:</label>
-            <input type="password" id="newAdminPass" class="input-box" autocomplete="new-password" />
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="updateAdminCredentials()">تحديث بيانات الدخول</button>
+        <h3 style="color: var(--accent); margin-bottom: 12px;">بيانات دخول الإدارة</h3>
+        <p style="font-size:0.9rem; color: var(--text-secondary);">
+          اسم المستخدم: <strong>solid@dev</strong><br>
+          كلمة المرور: <strong>ae1234</strong>
+        </p>
+        <p style="font-size:0.85rem; color: var(--text-secondary); margin-top:8px;">
+          بيانات الدخول ثابتة في كود الموقع ولا تُحفظ في المتصفح.
+        </p>
       </div>
     </div>
 
@@ -949,20 +930,21 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'employee_tools_inventory_records_v1';
-    const ADMIN_CRED_KEY = 'employee_tools_admin_cred_v2';
-    const WEBHOOK_KEY = 'employee_tools_sheet_webhook_v1';
-    const DEFAULT_ADMIN = { user: 'solid@dev', pass: 'ae1234' };
+    // الصق هنا رابط Web App بعد نشر Apps Script (مثال: https://script.google.com/macros/s/XXXX/exec)
+    const SHEET_WEBAPP_URL = '';
+
+    const ADMIN_USER = 'solid@dev';
+    const ADMIN_PASS = 'ae1234';
 
     let itemCounter = 0;
+    let cachedRecords = [];
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (!localStorage.getItem(ADMIN_CRED_KEY)) {
-        localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify(DEFAULT_ADMIN));
-      }
       addItemCard();
-      const savedWebhook = localStorage.getItem(WEBHOOK_KEY) || '';
-      document.getElementById('sheetWebhookInput').value = savedWebhook;
+      updateApiStatusUI();
+      // كود Apps Script للنسخ موجود في apps-script/Code.gs — نحمّل نصاً مختصراً للإرشاد
+      document.getElementById('appsScriptCode').textContent =
+        'افتح ملف apps-script/Code.gs من المشروع وانسخه كاملاً إلى Google Apps Script.';
     });
 
     function showToast(msg) {
@@ -1086,8 +1068,38 @@
       reader.readAsDataURL(file);
     }
 
+    function isApiConfigured() {
+      return Boolean(SHEET_WEBAPP_URL && SHEET_WEBAPP_URL.trim());
+    }
+
+    function updateApiStatusUI() {
+      const statusInput = document.getElementById('sheetWebhookStatus');
+      const banner = document.getElementById('apiStatusBanner');
+      if (statusInput) {
+        statusInput.value = isApiConfigured()
+          ? SHEET_WEBAPP_URL
+          : 'غير مهيأ — الصق رابط Web App داخل SHEET_WEBAPP_URL في index.html';
+      }
+      if (banner) {
+        if (!isApiConfigured()) {
+          banner.style.display = 'block';
+          banner.style.borderColor = '#e37400';
+          banner.innerHTML = '⚠️ الربط مع Google Sheets غير مهيأ بعد. من تبويب الإعدادات انشر Apps Script ثم ثبّت رابط Web App في الموقع.';
+        } else {
+          banner.style.display = 'block';
+          banner.style.borderColor = '#188038';
+          banner.innerHTML = '✅ التخزين المركزي مفعّل عبر Google Sheets. البيانات مشتركة لكل المستخدمين.';
+        }
+      }
+    }
+
     async function handleFormSubmit(e) {
       e.preventDefault();
+      if (!isApiConfigured()) {
+        alert('النظام غير مربوط بـ Google Sheets بعد.\nيجب تثبيت رابط Web App في الموقع أولاً.');
+        return;
+      }
+
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
       submitBtn.textContent = 'جاري الإرسال...';
@@ -1097,17 +1109,27 @@
       const toolOrigin = document.querySelector('input[name="toolOrigin"]:checked').value;
 
       const items = [];
+      let missingImage = false;
       document.querySelectorAll('.item-block').forEach(card => {
         const name = card.querySelector('.item-name').value.trim();
         const qty = parseInt(card.querySelector('.item-qty').value) || 1;
         const image = card.querySelector('.item-img-data').value;
-        const condition = card.querySelector('input[type="radio"]:checked').value;
+        const conditionEl = card.querySelector('input[type="radio"]:checked');
+        const condition = conditionEl ? conditionEl.value : '';
         const notes = card.querySelector('.item-notes').value.trim() || '-';
+        if (!image) missingImage = true;
         items.push({ name, qty, image, condition, notes });
       });
 
+      if (missingImage) {
+        alert('يرجى إرفاق صورة لكل قطعة قبل الإرسال.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إرسال الجرد';
+        return;
+      }
+
       const record = {
-        id: Date.now(),
+        id: String(Date.now()),
         timestamp: new Date().toLocaleString('ar-IQ'),
         employeeName,
         locationName,
@@ -1115,29 +1137,25 @@
         items
       };
 
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      existing.unshift(record);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      try {
+        // text/plain يتجنب CORS preflight مع Apps Script
+        await fetch(SHEET_WEBAPP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(record)
+        });
 
-      const webhookUrl = localStorage.getItem(WEBHOOK_KEY);
-      if (webhookUrl) {
-        try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(record)
-          });
-        } catch (err) {
-          console.error('Webhook error:', err);
-        }
+        document.getElementById('inventoryForm').classList.add('hidden');
+        document.getElementById('successCard').classList.remove('hidden');
+        showToast('تم إرسال الجرد إلى سجل الإدارة بنجاح');
+      } catch (err) {
+        console.error(err);
+        alert('تعذر إرسال البيانات. تأكد من رابط Web App وصلاحية Anyone ثم أعد المحاولة.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إرسال الجرد';
       }
-
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'إرسال الجرد';
-      document.getElementById('inventoryForm').classList.add('hidden');
-      document.getElementById('successCard').classList.remove('hidden');
-      showToast('تم حفظ بيانات الجرد بنجاح!');
     }
 
     function resetForm() {
@@ -1170,9 +1188,8 @@
       e.preventDefault();
       const u = document.getElementById('loginUser').value.trim();
       const p = document.getElementById('loginPass').value.trim();
-      const saved = JSON.parse(localStorage.getItem(ADMIN_CRED_KEY));
 
-      if (u === saved.user && p === saved.pass) {
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
         closeLoginModal();
         switchView('admin');
         showToast('مرحباً بك في لوحة تحكم الإدارة');
@@ -1193,7 +1210,8 @@
         document.getElementById('btnAdminLogin').classList.add('hidden');
         document.getElementById('btnShowForm').classList.remove('hidden');
         document.getElementById('btnAdminLogout').classList.remove('hidden');
-        renderAdminTable();
+        updateApiStatusUI();
+        loadRecordsFromServer();
       } else {
         document.getElementById('adminView').classList.add('hidden');
         document.getElementById('formView').classList.remove('hidden');
@@ -1214,11 +1232,41 @@
         document.getElementById('adminSettingsTab').classList.remove('hidden');
         document.getElementById('tabRecordsBtn').classList.remove('active');
         document.getElementById('tabSettingsBtn').classList.add('active');
+        updateApiStatusUI();
+      }
+    }
+
+    async function loadRecordsFromServer() {
+      updateApiStatusUI();
+      const tbody = document.getElementById('adminTableBody');
+      if (!isApiConfigured()) {
+        cachedRecords = [];
+        renderAdminTable();
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#777;">الربط غير مهيأ بعد — راجع تبويب الإعدادات</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#777;">جاري التحميل من Google Sheets...</td></tr>`;
+
+      try {
+        const res = await fetch(SHEET_WEBAPP_URL + '?action=list', { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+        if (data.status !== 'success' || !Array.isArray(data.records)) {
+          throw new Error(data.message || 'Invalid response');
+        }
+        cachedRecords = data.records;
+        renderAdminTable();
+        showToast('تم تحديث السجل من Google Sheets');
+      } catch (err) {
+        console.error(err);
+        cachedRecords = [];
+        renderAdminTable();
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#d93025;">تعذر جلب البيانات. تأكد من نشر Web App بصلاحية Anyone.</td></tr>`;
       }
     }
 
     function renderAdminTable() {
-      const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const records = cachedRecords || [];
       const search = document.getElementById('searchInput').value.toLowerCase();
       const statusFilter = document.getElementById('statusFilter').value;
 
@@ -1228,15 +1276,15 @@
 
       let rowIndex = 0;
       records.forEach(rec => {
-        rec.items.forEach(item => {
+        (rec.items || []).forEach(item => {
           totalItems += item.qty;
           if (item.condition === 'ممتازة') excellentCount += item.qty;
           else issuesCount += item.qty;
 
           const matchSearch =
-            rec.employeeName.toLowerCase().includes(search) ||
-            rec.locationName.toLowerCase().includes(search) ||
-            item.name.toLowerCase().includes(search);
+            String(rec.employeeName || '').toLowerCase().includes(search) ||
+            String(rec.locationName || '').toLowerCase().includes(search) ||
+            String(item.name || '').toLowerCase().includes(search);
 
           const matchStatus = statusFilter === 'all' || item.condition === statusFilter;
 
@@ -1246,20 +1294,21 @@
             if (item.condition === 'تالفة') badgeClass = 'badge-damaged';
             else if (item.condition === 'بحاجة الى صيانة') badgeClass = 'badge-maintenance';
 
+            const img = item.image ? String(item.image).replace(/'/g, "\\'") : '';
             const tr = document.createElement('tr');
             tr.innerHTML = `
               <td>${rowIndex}</td>
-              <td style="font-size:0.8rem; color:#555;">${rec.timestamp}</td>
-              <td><strong>${rec.employeeName}</strong></td>
-              <td>${rec.locationName}</td>
-              <td>${rec.toolOrigin}</td>
-              <td><strong>${item.name}</strong></td>
+              <td style="font-size:0.8rem; color:#555;">${rec.timestamp || ''}</td>
+              <td><strong>${rec.employeeName || ''}</strong></td>
+              <td>${rec.locationName || ''}</td>
+              <td>${rec.toolOrigin || ''}</td>
+              <td><strong>${item.name || ''}</strong></td>
               <td><span style="background:#f0ece1; padding:2px 8px; border-radius:6px; font-weight:700;">${item.qty}</span></td>
               <td>
-                ${item.image ? `<img src="${item.image}" class="thumb-table" onclick="previewFullImage('${item.image}')" title="اضغط للتكبير" />` : '-'}
+                ${item.image ? `<img src="${item.image}" class="thumb-table" onclick="previewFullImage('${img}')" title="اضغط للتكبير" />` : '-'}
               </td>
-              <td><span class="badge ${badgeClass}">${item.condition}</span></td>
-              <td>${item.notes}</td>
+              <td><span class="badge ${badgeClass}">${item.condition || ''}</span></td>
+              <td>${item.notes || '-'}</td>
             `;
             tbody.appendChild(tr);
           }
@@ -1281,16 +1330,8 @@
       document.getElementById('imageModal').style.display = 'flex';
     }
 
-    function clearAllRecords() {
-      if (confirm('هل أنت متأكد من مسح جميع السجلات المحفوظة محلياً؟')) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderAdminTable();
-        showToast('تم مسح السجل بنجاح');
-      }
-    }
-
     function exportToExcelXLS() {
-      const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const records = cachedRecords || [];
       if (records.length === 0) {
         alert('لا توجد بيانات لتصديرها!');
         return;
@@ -1317,17 +1358,17 @@
       `;
 
       records.forEach(rec => {
-        rec.items.forEach(item => {
+        (rec.items || []).forEach(item => {
           tableHTML += `
             <tr>
-              <td>${rec.timestamp}</td>
-              <td>${rec.employeeName}</td>
-              <td>${rec.locationName}</td>
-              <td>${rec.toolOrigin}</td>
-              <td>${item.name}</td>
+              <td>${rec.timestamp || ''}</td>
+              <td>${rec.employeeName || ''}</td>
+              <td>${rec.locationName || ''}</td>
+              <td>${rec.toolOrigin || ''}</td>
+              <td>${item.name || ''}</td>
               <td>${item.qty}</td>
-              <td>${item.condition}</td>
-              <td>${item.notes}</td>
+              <td>${item.condition || ''}</td>
+              <td>${item.notes || ''}</td>
             </tr>
           `;
         });
@@ -1346,7 +1387,7 @@
     }
 
     function exportToCSV() {
-      const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const records = cachedRecords || [];
       if (records.length === 0) {
         alert('لا توجد بيانات لتصديرها!');
         return;
@@ -1356,16 +1397,16 @@
       const rows = [headers.join(',')];
 
       records.forEach(rec => {
-        rec.items.forEach(item => {
+        (rec.items || []).forEach(item => {
           const row = [
-            `"${rec.timestamp}"`,
-            `"${rec.employeeName}"`,
-            `"${rec.locationName}"`,
-            `"${rec.toolOrigin}"`,
-            `"${item.name}"`,
+            `"${rec.timestamp || ''}"`,
+            `"${rec.employeeName || ''}"`,
+            `"${rec.locationName || ''}"`,
+            `"${rec.toolOrigin || ''}"`,
+            `"${item.name || ''}"`,
             item.qty,
-            `"${item.condition}"`,
-            `"${item.notes}"`
+            `"${item.condition || ''}"`,
+            `"${item.notes || ''}"`
           ];
           rows.push(row.join(','));
         });
@@ -1380,29 +1421,18 @@
       URL.revokeObjectURL(url);
     }
 
-    function saveWebhookUrl() {
-      const url = document.getElementById('sheetWebhookInput').value.trim();
-      localStorage.setItem(WEBHOOK_KEY, url);
-      showToast('تم حفظ رابط Google Sheets بنجاح');
-    }
-
-    function copyAppsScript() {
-      const code = document.getElementById('appsScriptCode').textContent;
-      navigator.clipboard.writeText(code);
-      showToast('تم نسخ كود Apps Script');
-    }
-
-    function updateAdminCredentials() {
-      const newUser = document.getElementById('newAdminUser').value.trim();
-      const newPass = document.getElementById('newAdminPass').value.trim();
-      if (!newUser || !newPass) {
-        alert('يرجى إدخال اسم المستخدم وكلمة المرور الجديدين');
-        return;
+    async function copyAppsScript() {
+      try {
+        const res = await fetch('apps-script/Code.gs');
+        if (!res.ok) throw new Error('fetch failed');
+        const code = await res.text();
+        await navigator.clipboard.writeText(code);
+        showToast('تم نسخ كود Apps Script');
+      } catch (err) {
+        const fallback = document.getElementById('appsScriptCode').textContent;
+        await navigator.clipboard.writeText(fallback);
+        showToast('انسخ يدوياً من ملف apps-script/Code.gs إن لزم');
       }
-      localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify({ user: newUser, pass: newPass }));
-      document.getElementById('newAdminUser').value = '';
-      document.getElementById('newAdminPass').value = '';
-      showToast('تم تحديث بيانات دخول الإدارة بنجاح');
     }
   </script>
 </body>
